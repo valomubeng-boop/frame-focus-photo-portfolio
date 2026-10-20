@@ -1,24 +1,95 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import p1 from "@/assets/p1.jpg";
+import p2 from "@/assets/p2.jpg";
+import p3 from "@/assets/p3.jpg";
+import p4 from "@/assets/p4.jpg";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Enes Malik Arı — Photography" },
+      { name: "description", content: "Landscape, street and travel photography by Enes Malik Arı." },
+      { property: "og:title", content: "Enes Malik Arı — Photography" },
+      { property: "og:description", content: "Landscape, street and travel photography by Enes Malik Arı." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const photos = [
+  { src: p1, title: "Above the Mist", cat: "Landscape", w: 1536, h: 1024 },
+  { src: p2, title: "Descent, Cihangir", cat: "Street", w: 1024, h: 1344 },
+  { src: p3, title: "Morning Çay", cat: "Still Life", w: 1024, h: 1344 },
+  { src: p4, title: "Bosphorus Hour", cat: "Travel", w: 1536, h: 1024 },
+];
+
 function Index() {
+  const [open, setOpen] = useState<number | null>(null);
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="min-h-screen bg-background text-foreground">
+      <header className="flex items-center justify-between px-6 py-6 md:px-12">
+        <span className="font-display text-xl tracking-wide">Enes Malik Arı</span>
+        <nav className="flex gap-6 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+          <a href="#work" className="hover:text-primary">Work</a>
+          <a href="#about" className="hover:text-primary">About</a>
+          <a href="#contact" className="hover:text-primary">Contact</a>
+        </nav>
+      </header>
+
+      <section className="relative mx-6 h-[78vh] overflow-hidden md:mx-12">
+        <img src={p1} alt="Misty mountains at dawn" width={1536} height={1024} className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent" />
+        <div className="absolute bottom-10 left-8 md:left-14">
+          <p className="mb-3 text-xs uppercase tracking-[0.35em] text-primary">Photographer · Istanbul</p>
+          <h1 className="font-display text-5xl leading-none md:text-8xl">Quiet light,<br /><em>honest places.</em></h1>
+        </div>
+      </section>
+
+      <section id="work" className="px-6 py-24 md:px-12">
+        <div className="mb-12 flex items-end justify-between border-b border-border pb-4">
+          <h2 className="font-display text-4xl">Selected Work</h2>
+          <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">{photos.length} frames</span>
+        </div>
+        <div className="columns-1 gap-6 md:columns-2">
+          {photos.map((p, i) => (
+            <button key={p.title} onClick={() => setOpen(i)} className="group mb-6 block w-full break-inside-avoid text-left">
+              <div className="overflow-hidden">
+                <img src={p.src} alt={p.title} width={p.w} height={p.h} loading="lazy"
+                  className="w-full transition-transform duration-700 group-hover:scale-105" />
+              </div>
+              <div className="mt-3 flex justify-between text-sm">
+                <span className="font-display text-lg">{p.title}</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{p.cat}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section id="about" className="grid gap-10 border-t border-border px-6 py-24 md:grid-cols-2 md:px-12">
+        <h2 className="font-display text-4xl">About</h2>
+        <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
+          I'm Enes Malik Arı, a photographer chasing the in-between moments — fog lifting off ridgelines,
+          shadows crossing old streets, the last ferry before dusk. Available for editorial, travel and commissioned work.
+        </p>
+      </section>
+
+      <footer id="contact" className="border-t border-border px-6 py-24 text-center md:px-12">
+        <p className="mb-4 text-xs uppercase tracking-[0.35em] text-muted-foreground">Let's work together</p>
+        <a href="mailto:hello@enesmalikari.com" className="font-display text-4xl text-primary hover:underline md:text-6xl">
+          hello@enesmalikari.com
+        </a>
+        <p className="mt-16 text-xs text-muted-foreground">© {new Date().getFullYear()} Enes Malik Arı</p>
+      </footer>
+
+      {open !== null && (
+        <div onClick={() => setOpen(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-6">
+          <img src={photos[open]?.src} alt={photos[open]?.title} className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
+    </main>
   );
 }
