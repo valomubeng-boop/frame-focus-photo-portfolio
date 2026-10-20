@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import p1 from "@/assets/p1.jpg";
 import p2 from "@/assets/p2.jpg";
 import p3 from "@/assets/p3.jpg";
@@ -19,7 +19,11 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const photos = [
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+type Photo = { src: string; title: string; cat: string; w?: number; h?: number };
+
+const samples: Photo[] = [
   { src: p1, title: "Above the Mist", cat: "Landscape", w: 1536, h: 1024 },
   { src: p2, title: "Descent, Cihangir", cat: "Street", w: 1024, h: 1344 },
   { src: p3, title: "Morning Çay", cat: "Still Life", w: 1024, h: 1344 },
@@ -28,6 +32,34 @@ const photos = [
 
 function Index() {
   const [open, setOpen] = useState<number | null>(null);
+  const [uploaded, setUploaded] = useState<Photo[]>([]);
+  const [status, setStatus] = useState("");
+
+  const load = () =>
+    fetch(`${API}/photos`)
+      .then((r) => r.json())
+      .then((items: { url: string; title: string; category: string }[]) =>
+        setUploaded(items.map((i) => ({ src: API + i.url, title: i.title, cat: i.category }))),
+      )
+      .catch(() => setUploaded([]));
+  useEffect(() => { load(); }, []);
+
+  const onUpload = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus("Uploading…");
+    try {
+      const r = await fetch(`${API}/photos`, { method: "POST", body: new FormData(form) });
+      if (!r.ok) throw new Error((await r.json()).detail ?? "Upload failed");
+      form.reset();
+      setStatus("Uploaded ✓");
+      load();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Upload failed — is the backend running?");
+    }
+  };
+
+  const photos = [...uploaded, ...samples];
   return (
     <main className="min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between px-6 py-6 md:px-12">
@@ -53,6 +85,13 @@ function Index() {
           <h2 className="font-display text-4xl">Selected Work</h2>
           <span className="text-xs uppercase tracking-[0.25em] text-muted-foreground">{photos.length} frames</span>
         </div>
+        <form onSubmit={onUpload} className="mb-12 flex flex-wrap items-center gap-3 text-sm">
+          <input name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="text-muted-foreground" />
+          <input name="title" placeholder="Title" className="border border-input bg-transparent px-3 py-2" />
+          <input name="category" placeholder="Category" className="border border-input bg-transparent px-3 py-2" />
+          <button type="submit" className="bg-primary px-5 py-2 text-xs uppercase tracking-[0.2em] text-primary-foreground hover:opacity-90">Upload</button>
+          {status && <span className="text-muted-foreground">{status}</span>}
+        </form>
         <div className="columns-1 gap-6 md:columns-2">
           {photos.map((p, i) => (
             <button key={p.title} onClick={() => setOpen(i)} className="group mb-6 block w-full break-inside-avoid text-left">
