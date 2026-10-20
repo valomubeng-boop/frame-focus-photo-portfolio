@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const API = import.meta.env['VITE_API_URL'] ?? "http://localhost:8000";
 
 type Photo = { src: string; title: string; cat: string; w?: number; h?: number };
 
