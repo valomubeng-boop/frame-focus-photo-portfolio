@@ -94,7 +94,7 @@ function Index() {
         </form>
         <div className="columns-1 gap-6 md:columns-2">
           {photos.map((p, i) => (
-            <button key={p.title} onClick={() => setOpen(i)} className="group mb-6 block w-full break-inside-avoid text-left">
+            <button key={p.src} onClick={() => setOpen(i)} className="group mb-6 block w-full break-inside-avoid text-left">
               <div className="overflow-hidden">
                 <img src={p.src} alt={p.title} width={p.w} height={p.h} loading="lazy"
                   className="w-full transition-transform duration-700 group-hover:scale-105" />
