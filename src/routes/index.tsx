@@ -87,7 +87,7 @@ function Index() {
 
       {open !== null && (
         <div onClick={() => setOpen(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-6">
-          <img src={photos[open].src} alt={photos[open].title} className="max-h-full max-w-full object-contain" />
+          <img src={photos[open]?.src} alt={photos[open]?.title} className="max-h-full max-w-full object-contain" />
         </div>
       )}
     </main>
