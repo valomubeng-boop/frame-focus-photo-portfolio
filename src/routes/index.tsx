@@ -76,7 +76,7 @@ function Index() {
         <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/10 to-transparent" />
         <div className="absolute bottom-10 left-8 md:left-14">
           <p className="mb-3 text-xs uppercase tracking-[0.35em] text-primary">Photographer · Istanbul</p>
-          <h1 className="font-display text-5xl leading-none md:text-8xl">Selected İş,<br /><em>sessiz ışık.</em></h1>
+          <h1 className="font-display text-5xl leading-none md:text-8xl">Selected İş,<br /><em>sessiz ışık....</em></h1>
         </div>
       </section>
 
